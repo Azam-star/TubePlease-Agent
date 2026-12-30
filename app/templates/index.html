@@ -264,7 +264,21 @@ textarea{
 }
 
 .command{
-    display:none;
+    position:fixed;
+    bottom:60px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    gap:8px;
+    width:min(620px,92vw);
+}
+
+.command input{
+    margin:0;
+}
+
+.command button{
+    flex-shrink:0;
 }
 
 @keyframes pulse{
@@ -444,7 +458,12 @@ textarea{
     Tap microphone
 </div>
 
-<div id="command" class="command"></div>
+<div class="command">
+    <input
+        id="command"
+        placeholder="Your command (you can edit it before sending)">
+    <button id="send" class="action primary">Send</button>
+</div>
 
 <script>
 
@@ -470,7 +489,6 @@ const SR =
 let recognition;
 let listening = false;
 let lastCommand = "";
-let emailGenerated = false;
 let generatingEmail = false;
 
 if(!SR){
@@ -530,8 +548,7 @@ if(!SR){
             return;
         }
 
-        lastCommand = text;
-        commandBox.textContent = text;
+        commandBox.value = text;
 
         processCommand(text);
     };
@@ -555,8 +572,8 @@ if(!SR){
 function isGmail(command){
 
     return (
-        /\bcreate\b/i.test(command) &&
-        /\bemail\b/i.test(command)
+        /\b(create|write|draft|compose|send|make|prepare)\b/i.test(command) &&
+        /\b(email|e-mail|mail)\b/i.test(command)
     );
 }
 
@@ -586,19 +603,8 @@ async function processCommand(command){
             return;
         }
 
-        if(
-            emailGenerated &&
-            command === lastCommand
-        ){
-
-            status.textContent =
-                "Email already generated.";
-
-            gmailResult.style.display =
-                "block";
-
-            return;
-        }
+        lastCommand = command;
+        commandBox.value = command;
 
         generatingEmail = true;
 
@@ -640,8 +646,6 @@ async function processCommand(command){
             }
 
             showEmail(data);
-
-            emailGenerated = true;
 
         }catch(error){
 
@@ -788,10 +792,31 @@ $("regen").onclick = () => {
         return;
     }
 
-    emailGenerated = false;
-
     processCommand(lastCommand);
 };
+
+$("send").onclick = () => {
+
+    const text = commandBox.value.trim();
+
+    if(!text){
+
+        status.textContent =
+            "Type a command first.";
+
+        return;
+    }
+
+    processCommand(text);
+};
+
+commandBox.addEventListener("keydown", e => {
+
+    if(e.key === "Enter"){
+
+        $("send").click();
+    }
+});
 
 </script>
 
