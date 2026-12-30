@@ -14,8 +14,8 @@ MODELS = []
 for _model in (
     os.getenv("GEMINI_MODEL", ""),
     "gemini-3.6-flash",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-flash-latest",
 ):
     if _model and _model not in MODELS:
