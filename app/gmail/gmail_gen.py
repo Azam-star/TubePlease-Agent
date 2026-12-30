@@ -62,9 +62,20 @@ User command:
         method="POST"
     )
 
-    for attempt in range(4):
+    # Stay under gunicorn's 30 second worker timeout.
+    deadline = time.monotonic() + 22
+    transient_codes = (429, 500, 502, 503, 504)
+    last_error = "Unknown error"
+
+    for attempt in range(5):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+
         try:
-            with urllib.request.urlopen(req, timeout=30) as response:
+            with urllib.request.urlopen(
+                req, timeout=min(15, remaining)
+            ) as response:
                 data = json.loads(response.read().decode())
 
             text = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -82,16 +93,27 @@ User command:
             }
 
         except urllib.error.HTTPError as e:
-            if e.code != 429 or attempt == 3:
+            last_error = f"HTTP {e.code}"
+            if e.code not in transient_codes:
                 try:
                     detail = e.read().decode()
                 except Exception:
                     detail = str(e)
                 raise RuntimeError(f"Gemini API error: {detail}")
 
-            time.sleep((2 ** attempt) + random.random())
+            wait = min((2 ** attempt) + random.random(), max(0, deadline - time.monotonic()))
+            if wait > 0:
+                time.sleep(wait)
 
-        except Exception:
-            if attempt == 3:
+        except Exception as e:
+            # Keep format errors final; retry network and timeout errors.
+            if isinstance(e, RuntimeError):
                 raise
-            time.sleep(1)
+            last_error = str(e)
+            wait = min(1.5, max(0, deadline - time.monotonic()))
+            if wait > 0:
+                time.sleep(wait)
+
+    raise RuntimeError(
+        "Gemini is busy right now (" + last_error + "). Please try again in a moment."
+    )

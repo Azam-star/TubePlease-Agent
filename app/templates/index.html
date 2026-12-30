@@ -631,8 +631,19 @@ async function processCommand(command){
                     }
                 );
 
-            const data =
-                await response.json();
+            const raw =
+                await response.text();
+
+            let data = {};
+
+            try{
+
+                data = raw ? JSON.parse(raw) : {};
+
+            }catch(e){
+
+                data = {};
+            }
 
             if(
                 !response.ok ||
@@ -641,7 +652,10 @@ async function processCommand(command){
 
                 throw new Error(
                     data.message ||
-                    "Email request failed"
+                    (
+                        "Server did not answer. " +
+                        "Please try again."
+                    )
                 );
             }
 
