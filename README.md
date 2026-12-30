@@ -8,31 +8,48 @@
 
 ### Your command. Your content. Your assistant.
 
-An intelligent Flask-based assistant that turns natural-language commands into **YouTube playback actions** and **AI-generated Gmail drafts**.
+A Flask-based assistant that turns natural-language commands into **YouTube playback** and **AI-generated Gmail drafts**.
 
 <br>
+
+[![Live Demo](https://img.shields.io/badge/▶%20Try%20the%20Live%20Demo-00C853?style=for-the-badge&logo=render&logoColor=white)](https://agent-ws2.onrender.com/)
+[![GitHub](https://img.shields.io/badge/View%20Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Azam-star/TubePlease-Agent)
 
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.1.1-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Google%20Gemini-AI-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![YouTube](https://img.shields.io/badge/YouTube-Integration-FF0000?style=for-the-badge&logo=youtube&logoColor=white)
 ![Gmail](https://img.shields.io/badge/Gmail-Integration-EA4335?style=for-the-badge&logo=gmail&logoColor=white)
-![Gunicorn](https://img.shields.io/badge/Gunicorn-Production-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
-
-<br>
-
-[![GitHub](https://img.shields.io/badge/View%20Repository-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Azam-star/TubePlease-Agent)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-00C853?style=for-the-badge&logo=render&logoColor=white)](https://agent-ws2.onrender.com/)
+![Gunicorn](https://img.shields.io/badge/Gunicorn-WSGI-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
 
 </div>
+
+<!--
+  Add a screenshot or GIF of the app here, for example:
+  <p align="center"><img src="docs/demo.gif" width="80%"/></p>
+-->
+
+---
+
+## 📌 Contents
+
+[What it does](#-what-is-tubeplease-agent) ·
+[Features](#-features) ·
+[Architecture](#-architecture) ·
+[Project structure](#-project-structure) ·
+[API](#-api-reference) ·
+[Getting started](#-getting-started) ·
+[Configuration](#-configuration) ·
+[Errors](#-error-handling) ·
+[Limitations](#-known-limitations) ·
+[Security](#-security-notes) ·
+[Roadmap](#-roadmap)
 
 ---
 
 ## 🧠 What is TubePlease Agent?
 
-**TubePlease Agent** is a lightweight AI assistant backend designed to understand everyday commands and convert them into useful actions.
-
-Instead of navigating multiple services manually, a user can give commands such as:
+**TubePlease Agent** is a lightweight AI assistant that understands everyday commands and turns them into actions. Instead of switching between services, you give one command:
 
 ```text
 Play Believer by Imagine Dragons
@@ -44,122 +61,36 @@ or:
 Write an email to professor@example.com asking for tomorrow's meeting.
 ```
 
-The agent determines the requested action and routes it to the appropriate service.
+The agent works out what you asked for and routes it to the right service:
 
-### 🎯 Core capabilities
-
-| Capability         | Description                                                 |
-| ------------------ | ----------------------------------------------------------- |
-| 🎬 YouTube Agent   | Searches YouTube and generates an embeddable playback URL   |
-| 📧 Gmail Agent     | Converts natural-language commands into professional emails |
-| 🤖 Gemini AI       | Generates concise email subject + body content              |
-| 🔗 Gmail Compose   | Creates a pre-filled Gmail compose URL                      |
-| 🌐 REST API        | Exposes clean Flask endpoints for external clients          |
-| ❤️ Health Check    | Provides a simple service health endpoint                   |
-| ⚡ Production Ready | Includes WSGI + Gunicorn configuration                      |
+- **Play commands** search YouTube and return an autoplay embed URL.
+- **Email commands** go to Google Gemini, which writes the subject and body, and the agent returns a pre-filled Gmail compose link.
 
 ---
 
-# ✨ Features
+## ✨ Features
 
-## 🎬 YouTube Playback Agent
-
-The YouTube module accepts commands such as:
-
-```text
-play song Believer
-play music Shape of You
-play youtube Perfect
-play Blinding Lights
-```
-
-The system:
-
-```text
-User Command
-      ↓
-Command Parsing
-      ↓
-YouTube Search
-      ↓
-Extract Video ID
-      ↓
-Generate Embed URL
-      ↓
-Return JSON Response
-```
-
-The search implementation retrieves the first matching YouTube video ID and generates an autoplay embed URL.
+| Feature | Description |
+|---|---|
+| 🎬 **YouTube Agent** | Searches YouTube and returns an embeddable autoplay URL for the first match |
+| 📧 **Gmail Agent** | Converts a natural-language request into a professional email draft |
+| 🤖 **Gemini AI** | Generates a concise subject and body, with a greeting and closing, without inventing facts |
+| 🔗 **Gmail Compose Link** | Opens Gmail with recipient, subject and body already filled in |
+| 🔁 **Retry Handling** | Failed Gemini calls are retried, with specific handling for rate limits |
+| 🎙️ **Voice Assistant UI** | A dark, futuristic assistant interface at `/app`, with a separate landing page at `/` |
+| 🌐 **REST API** | Clean JSON endpoints for external clients |
+| ❤️ **Health Check** | `/health` endpoint for uptime monitoring |
+| ⚡ **WSGI Ready** | `wsgi.py` entry point and Gunicorn support |
 
 ---
 
-## 📧 AI Gmail Agent
-
-TubePlease Agent can transform natural-language instructions into professional emails.
-
-Example:
-
-```text
-Write an email to teacher@example.com
-asking for permission to attend the workshop.
-```
-
-The backend:
-
-```text
-Natural Language Command
-          ↓
-Email Command Detection
-          ↓
-Recipient Extraction
-          ↓
-Gemini AI Generation
-          ↓
-Subject + Email Body
-          ↓
-Gmail Compose URL
-```
-
-The Gemini integration is designed to generate concise emails with an appropriate greeting and closing without inventing unsupported facts.
-
----
-
-# 🤖 AI Email Generation
-
-The project uses Google's Gemini API for email generation.
-
-The model is configurable through an environment variable:
-
-```bash
-GEMINI_MODEL
-```
-
-The API key is read from:
-
-```bash
-Gemini_API_Key
-```
-
-> ⚠️ Never commit your Gemini API key directly into the repository.
-
-The application validates the API response and extracts:
-
-```text
-SUBJECT
-BODY
-```
-
-before returning the generated email.
-
----
-
-# 🏗️ System Architecture
+## 🏗️ Architecture
 
 ```text
                          ┌─────────────────────┐
-                         │       USER          │
-                         │ Natural Language    │
-                         │      Command        │
+                         │        USER         │
+                         │  Natural Language   │
+                         │       Command       │
                          └──────────┬──────────┘
                                     │
                                     ▼
@@ -172,103 +103,91 @@ before returning the generated email.
                        │                         │
                        ▼                         ▼
               ┌─────────────────┐      ┌─────────────────┐
-              │ YouTube Agent   │      │  Gmail Agent    │
+              │  YouTube Agent  │      │   Gmail Agent   │
               │                 │      │                 │
               │ Command Parser  │      │ Email Detector  │
               │       ↓         │      │       ↓         │
               │ YouTube Search  │      │ Email Extractor │
               │       ↓         │      │       ↓         │
-              │ Video ID        │      │ Gemini AI       │
+              │    Video ID     │      │   Gemini AI     │
               └────────┬────────┘      │       ↓         │
-                       │               │ Email Draft     │
+                       │               │  Email Draft    │
                        ▼               └────────┬────────┘
               ┌─────────────────┐               │
-              │ YouTube Embed   │               ▼
-              │      URL        │      ┌─────────────────┐
-              └─────────────────┘      │ Gmail Compose   │
-                                       │      URL        │
+              │  YouTube Embed  │               ▼
+              │       URL       │      ┌─────────────────┐
+              └─────────────────┘      │  Gmail Compose  │
+                                       │       URL       │
                                        └─────────────────┘
 ```
 
----
+### 🎬 YouTube flow
 
-# ⚙️ Technology Stack
+```text
+POST /youtube/play → read command → extract search query → search YouTube
+                   → extract videoId → build embed URL → return JSON
+```
 
-| Technology       | Purpose                   |
-| ---------------- | ------------------------ |
-| 🐍 Python        | Core programming language |
-| 🌐 Flask         | Backend web framework     |
-| 🤖 Google Gemini | AI email generation       |
-| ▶️ YouTube       | Video search and playback |
-| 📧 Gmail         | Email composition         |
-| 🔗 Flask-CORS    | Cross-origin API access   |
-| 🦄 Gunicorn      | Production WSGI server    |
+### 📧 Gmail flow
 
-The repository's dependencies include Flask, Flask-CORS, and Gunicorn.
+```text
+POST /agent → read command → detect email intent → extract recipient
+            → Gemini generates SUBJECT + BODY → build Gmail compose URL → return JSON
+```
 
 ---
 
-# 📁 Project Structure
+## ⚙️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| 🐍 **Python** | Core language |
+| 🌐 **Flask** | Backend web framework (app factory + blueprints) |
+| 🤖 **Google Gemini** | AI email generation |
+| ▶️ **YouTube** | Video search and playback |
+| 📧 **Gmail** | Email composition via compose URL |
+| 🔗 **Flask-CORS** | Cross-origin API access |
+| 🦄 **Gunicorn** | Production WSGI server |
+
+---
+
+## 📁 Project Structure
 
 ```text
 TubePlease-Agent/
-│
 ├── app/
-│   │
-│   ├── __init__.py
-│   │
+│   ├── __init__.py          App factory: registers blueprints, routes, /health
 │   ├── gmail/
 │   │   ├── __init__.py
-│   │   ├── gmail_gen.py
-│   │   └── gmail_write.py
-│   │
+│   │   ├── gmail_gen.py     Gemini request, retries, SUBJECT / BODY parsing
+│   │   └── gmail_write.py   Recipient extraction, Gmail compose URL
 │   ├── youtube/
 │   │   ├── __init__.py
-│   │   └── player.py
-│   │
+│   │   └── player.py        YouTube search and embed URL (blueprint)
 │   └── templates/
-│       ├── landing.html
-│       └── index.html
-│
+│       ├── landing.html     Launch page          (GET /)
+│       └── index.html       Assistant interface  (GET /app, /html)
 ├── requirements.txt
-├── wsgi.py
+├── wsgi.py                  Entry point: app = create_app()
 └── README.md
 ```
 
-The Flask application registers the YouTube blueprint, serves the HTML interface, exposes `/health`, and provides the `/agent` Gmail endpoint.
+The design is modular: each service (Gmail, YouTube) lives in its own package, and the app factory in `app/__init__.py` wires them together. Adding a new service, such as Spotify, means adding a new package and registering it.
 
 ---
 
-# 🔌 API Endpoints
+## 🔌 API Reference
 
-## 🏠 Home
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | Landing page |
+| `GET` | `/app` | Assistant interface |
+| `GET` | `/html` | Assistant interface (alias) |
+| `GET` | `/health` | Health check |
+| `POST` | `/agent` | Gmail: command → AI-written email draft |
+| `POST` | `/youtube/play` | YouTube: command → embed URL |
 
-```http
-GET /
-```
-
-Returns the launch page (`app/templates/landing.html`).
-
----
-
-## 🌐 App Interface
-
-```http
-GET /app
-GET /html
-```
-
-Serves the main voice assistant interface (`app/templates/index.html`).
-
----
-
-## ❤️ Health Check
-
-```http
-GET /health
-```
-
-Example response:
+### `GET /health`
 
 ```json
 {
@@ -277,15 +196,9 @@ Example response:
 }
 ```
 
----
+### `POST /agent`
 
-# 📧 Gmail API
-
-```http
-POST /agent
-```
-
-### Request
+Request:
 
 ```json
 {
@@ -293,7 +206,7 @@ POST /agent
 }
 ```
 
-### Response
+Response:
 
 ```json
 {
@@ -302,22 +215,14 @@ POST /agent
   "email_generated": true,
   "recipient": "professor@example.com",
   "subject": "Request for a Meeting",
-  "body": "Dear Professor,...",
+  "body": "Dear Professor, ...",
   "gmail_url": "https://mail.google.com/..."
 }
 ```
 
-The endpoint validates the command, extracts the recipient, generates the email through Gemini, and constructs a Gmail compose URL.
+### `POST /youtube/play`
 
----
-
-# ▶️ YouTube API
-
-```http
-POST /youtube/play
-```
-
-### Request
+Request:
 
 ```json
 {
@@ -325,7 +230,7 @@ POST /youtube/play
 }
 ```
 
-### Response
+Response:
 
 ```json
 {
@@ -336,332 +241,199 @@ POST /youtube/play
 }
 ```
 
-The YouTube blueprint exposes `/youtube/play` and returns an embed URL when a matching video is found.
+### Try it with curl
+
+```bash
+curl -X POST http://127.0.0.1:5000/youtube/play \
+  -H "Content-Type: application/json" \
+  -d '{"command": "play Believer"}'
+```
+
+```bash
+curl -X POST http://127.0.0.1:5000/agent \
+  -H "Content-Type: application/json" \
+  -d '{"command": "Write an email to teacher@example.com asking for leave tomorrow"}'
+```
 
 ---
 
-# 🚀 Getting Started
+## 🚀 Getting Started
 
-## 🌐 Try it Live
+### 🌐 Try it live
 
-No setup needed — the app is deployed here:
+No setup needed: **👉 [https://agent-ws2.onrender.com/](https://agent-ws2.onrender.com/)**
 
-**👉 [https://agent-ws2.onrender.com/](https://agent-ws2.onrender.com/)**
+> ⚠️ Hosted on Render's free tier. After a period of inactivity, the first request can take up to a minute while the server wakes up.
 
-> ⚠️ Hosted on Render's free tier — the first request after a period of inactivity may take up to a minute to spin the server back up.
-
----
-
-## 1️⃣ Clone the repository
+### 1️⃣ Clone
 
 ```bash
 git clone https://github.com/Azam-star/TubePlease-Agent.git
-```
-
-```bash
 cd TubePlease-Agent
 ```
 
----
+### 2️⃣ Create a virtual environment
 
-## 2️⃣ Create a virtual environment
-
-### Windows
+**Windows**
 
 ```bash
 python -m venv venv
 venv\Scripts\activate
 ```
 
-### macOS / Linux
+**macOS / Linux**
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 ```
 
----
-
-## 3️⃣ Install dependencies
+### 3️⃣ Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The current project requirements include Flask, Flask-CORS and Gunicorn.
+### 4️⃣ Set your Gemini key
 
----
+See [Configuration](#-configuration) below.
 
-# 🔐 Configure Gemini
+### 5️⃣ Run
 
-Set your Gemini API key as an environment variable.
-
-### Windows PowerShell
-
-```powershell
-$env:Gemini_API_Key="YOUR_API_KEY"
-```
-
-### macOS / Linux
+**Development (all platforms)**
 
 ```bash
-export Gemini_API_Key="YOUR_API_KEY"
+flask --app wsgi run --debug
 ```
 
-Optional model configuration:
+Open `http://127.0.0.1:5000`.
 
-```bash
-export GEMINI_MODEL="gemini-3.6-flash"
-```
-
-> Keep API keys out of GitHub, screenshots, commits, and frontend code.
-
----
-
-# ▶️ Run Locally
-
-The WSGI entry point creates the Flask application:
-
-```python
-from app import create_app
-
-app = create_app()
-```
-
-For development, you can run the application through Flask/Gunicorn according to your local setup.
-
-### Gunicorn
+**Production-style (macOS / Linux)**
 
 ```bash
 gunicorn wsgi:app
 ```
 
+> Gunicorn does not run on Windows. Use the Flask command above, or WSL.
+
 ---
 
-# 🧪 Example Commands
+## 🔐 Configuration
 
-### YouTube
+| Variable | Required | Purpose |
+|---|---|---|
+| `Gemini_API_Key` | ✅ for email | Your Google Gemini API key |
+| `GEMINI_MODEL` | Optional | Gemini model name to use |
+
+**Windows PowerShell**
+
+```powershell
+$env:Gemini_API_Key="YOUR_API_KEY"
+$env:GEMINI_MODEL="YOUR_MODEL_NAME"
+```
+
+**macOS / Linux**
+
+```bash
+export Gemini_API_Key="YOUR_API_KEY"
+export GEMINI_MODEL="YOUR_MODEL_NAME"
+```
+
+Pick a model from [Google's current model list](https://ai.google.dev/gemini-api/docs/models), since older model names are retired over time. YouTube playback needs no API key.
+
+> 🔒 Never commit API keys or `.env` files, and keep them out of screenshots and frontend code.
+
+---
+
+## 🧪 Example Commands
+
+**🎬 YouTube**
 
 ```text
 play Believer
-```
-
-```text
 play music Perfect
-```
-
-```text
 play youtube Shape of You
-```
-
-```text
 play Blinding Lights
 ```
 
-### Gmail
+**📧 Gmail**
 
 ```text
 Write an email to teacher@example.com asking for leave tomorrow.
-```
-
-```text
 Draft an email to manager@example.com about the project update.
-```
-
-```text
 Compose mail to friend@example.com wishing them happy birthday.
 ```
 
 ---
 
-# 🔄 Request Flow
+## 🛡️ Error Handling
 
-## YouTube
-
-```text
-POST /youtube/play
-       │
-       ▼
-Read command
-       │
-       ▼
-Extract search query
-       │
-       ▼
-Search YouTube
-       │
-       ▼
-Extract videoId
-       │
-       ▼
-Generate embed URL
-       │
-       ▼
-Return JSON
-```
-
-## Gmail
-
-```text
-POST /agent
-       │
-       ▼
-Read command
-       │
-       ▼
-Detect email intent
-       │
-       ▼
-Extract recipient
-       │
-       ▼
-Gemini API
-       │
-       ▼
-Generate subject/body
-       │
-       ▼
-Create Gmail compose URL
-       │
-       ▼
-Return JSON
-```
+| Situation | Response |
+|---|---|
+| Missing command | `{"success": false, "message": "Command is required"}` |
+| Not an email command | `{"success": false, "message": "Please give a Gmail command."}` |
+| Song not found | `{"success": false, "message": "Could not find the song on YouTube"}` |
+| Gemini failure or rate limit | The request is retried, then an error is returned |
 
 ---
 
-# 🛡️ Error Handling
+## ⚠️ Known Limitations
 
-The application handles several common failure cases.
-
-### Missing command
-
-```json
-{
-  "success": false,
-  "message": "Command is required"
-}
-```
-
-### Invalid Gmail command
-
-```json
-{
-  "success": false,
-  "message": "Please give a Gmail command."
-}
-```
-
-### YouTube video not found
-
-```json
-{
-  "success": false,
-  "message": "Could not find the song on YouTube"
-}
-```
-
-### Gemini API failure
-
-The Gemini module retries failed requests and specifically handles rate-limit responses before returning an error.
+- Commands are matched by simple patterns (`play ...`, `write an email to ...`), so unusual phrasing may not be recognised.
+- The agent creates a Gmail **compose link**. It does not send email.
+- One recipient is extracted per command.
+- The first YouTube search result is used, with no ranking or confirmation.
+- There is no authentication, rate limiting or automated test suite yet.
+- Branding is mixed: the health endpoint reports "Miuh AI Agent" and the interface uses "MIUH AI".
 
 ---
 
-# 🎨 Interface
+## 🔐 Security Notes
 
-The project includes a custom HTML interface designed around a dark, futuristic assistant aesthetic.
+Before exposing this widely:
 
-The interface includes dedicated visual sections for:
-
-```text
-        ▶ YouTube
-
-            MIUH AI
-
-                  ✉ Gmail
-```
-
-The frontend is served through Flask's template system from:
-
-```text
-app/templates/index.html
-```
+- Keep API keys in environment variables only.
+- Restrict CORS to your own frontend origin instead of allowing every origin.
+- Add authentication, because `/agent` spends your Gemini quota.
+- Add per-IP rate limiting.
+- Validate and sanitise user input.
+- Do not return raw exception messages in production.
 
 ---
 
-# 🔐 Security Notes
+## 🗺️ Roadmap
 
-For production deployment:
-
-* Store API keys in environment variables.
-* Never commit `.env` files containing secrets.
-* Restrict CORS origins instead of allowing every origin.
-* Add authentication before exposing sensitive endpoints publicly.
-* Validate and sanitize user input.
-* Add request rate limiting.
-* Avoid exposing raw exception messages in production responses.
-
----
-
-# 🚀 Future Roadmap
-
-Possible improvements for the next version:
-
-* [ ] 🎙️ Real-time voice input
-* [ ] 🧠 Multi-command intent detection
-* [ ] 🎵 Spotify integration
-* [ ] 📧 Direct Gmail API sending
-* [ ] 🗣️ Text-to-speech responses
-* [ ] 🔐 User authentication
-* [ ] 🧾 Conversation history
-* [ ] 🧠 Long-term assistant memory
-* [ ] 📊 Usage analytics
-* [ ] ⚡ Async API processing
-* [ ] 🐳 Docker support
-* [ ] ☁️ Cloud deployment
-* [ ] 🔒 API authentication
-* [ ] 🚦 Rate limiting
-* [ ] 🧪 Automated tests
-* [ ] 🔄 CI/CD pipeline
+- [x] Deployed on Render
+- [x] Landing page and assistant interface
+- [ ] Rate limiting and restricted CORS
+- [ ] API authentication
+- [ ] Automated tests and CI/CD
+- [ ] Docker support
+- [ ] LLM-based intent detection and multi-command requests
+- [ ] Direct sending through the Gmail API
+- [ ] Spotify integration
+- [ ] Text-to-speech replies
+- [ ] Conversation history and memory
 
 ---
 
-# 💡 What This Project Demonstrates
+## 💡 What This Project Demonstrates
 
-TubePlease Agent is more than a simple API project.
-
-It demonstrates how multiple services can be connected behind a single intelligent interface.
-
-### Concepts demonstrated
-
-```text
-Natural Language Processing
-          +
-Intent Detection
-          +
-API Design
-          +
-AI Integration
-          +
-External Service Integration
-          +
-Backend Architecture
-          +
-REST APIs
-          +
-Production Deployment
-```
-
-This makes the project a strong example of combining **AI + backend engineering + API integration** into one practical application.
+- Routing natural-language commands to the right service (intent routing)
+- Flask app-factory and blueprint architecture
+- Integrating an LLM (Gemini) with retries and structured output parsing
+- REST API design with consistent JSON responses and errors
+- Cloud deployment with Gunicorn on Render
 
 ---
 
-# 👨‍💻 Author
+## 👨‍💻 Author
 
 <div align="center">
 
-## Shaik Abdullah Azam
+### Shaik Abdullah Azam
 
-### B.Tech Artificial Intelligence Student
+**B.Tech Artificial Intelligence & Data Science Student**
 
 Building intelligent systems, AI applications and practical software projects.
 
@@ -675,15 +447,15 @@ Building intelligent systems, AI applications and practical software projects.
 
 ---
 
-# ⭐ Support
+## ⭐ Support
 
 If you find this project interesting:
 
-⭐ Star the repository
-🍴 Fork the project
-🐛 Open an issue
-💡 Suggest an improvement
-🤝 Contribute to the project
+- ⭐ Star the repository
+- 🍴 Fork the project
+- 🐛 Open an issue
+- 💡 Suggest an improvement
+- 🤝 Contribute
 
 ---
 
@@ -691,12 +463,10 @@ If you find this project interesting:
 
 ### Built with 🧠 AI + 🐍 Python + ⚡ Flask
 
-<br>
-
 **From a simple command to a real-world action.**
 
 <br>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:ff1744,50:45000f,100:020617&height=120&section=footer"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:ff1744,50:45000f,100:020617&height=120&section=footer" width="100%"/>
 
 </div>
