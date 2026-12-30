@@ -14,9 +14,9 @@ MODELS = []
 for _model in (
     os.getenv("GEMINI_MODEL", ""),
     "gemini-3.6-flash",
-    "gemini-flash-latest",
     "gemini-2.5-flash",
     "gemini-2.0-flash",
+    "gemini-flash-latest",
 ):
     if _model and _model not in MODELS:
         MODELS.append(_model)
@@ -94,7 +94,7 @@ User command:
         remaining = deadline - time.monotonic()
 
         try:
-            text = _ask_model(model, prompt, min(10, remaining))
+            text = _ask_model(model, prompt, min(8, remaining))
             text = re.sub(r"```(?:text)?|```", "", text).strip()
 
             subject = re.search(r"SUBJECT:\s*(.+)", text, re.I)
@@ -110,15 +110,20 @@ User command:
             }
 
         except urllib.error.HTTPError as e:
-            last_error = f"HTTP {e.code} from {model}"
+            try:
+                detail = e.read().decode()
+            except Exception:
+                detail = str(e)
+            try:
+                detail = json.loads(detail)["error"]["message"]
+            except Exception:
+                pass
+            last_error = f"HTTP {e.code} from {model}: {detail[:160]}"
+
             if e.code == 400 or e.code == 404:
                 # Unknown or unsupported model: go to the next model.
                 continue
             if e.code not in transient_codes:
-                try:
-                    detail = e.read().decode()
-                except Exception:
-                    detail = str(e)
                 raise RuntimeError(f"Gemini API error: {detail}")
 
             wait = min(1.0 + random.random(), max(0, deadline - time.monotonic()))
