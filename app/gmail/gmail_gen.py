@@ -6,8 +6,51 @@ import random
 import urllib.request
 import urllib.error
 
+
 API_KEY = os.getenv("Gemini_API_Key", "")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+
+# Try the configured model first, then stable fallback models.
+MODELS = []
+for _model in (
+    os.getenv("GEMINI_MODEL", ""),
+    "gemini-3.6-flash",
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+):
+    if _model and _model not in MODELS:
+        MODELS.append(_model)
+
+
+def _ask_model(model, prompt, timeout):
+    url = (
+        "https://generativelanguage.googleapis.com/"
+        f"v1beta/models/{model}:generateContent"
+    )
+
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.7,
+            "maxOutputTokens": 800
+        }
+    }
+
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode(),
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": API_KEY
+        },
+        method="POST"
+    )
+
+    with urllib.request.urlopen(req, timeout=timeout) as response:
+        data = json.loads(response.read().decode())
+
+    return data["candidates"][0]["content"]["parts"][0]["text"]
+
 
 def generate_email_with_gemini(command):
     if not API_KEY:
@@ -39,53 +82,27 @@ User command:
 {command}
 """
 
-    url = (
-        f"https://generativelanguage.googleapis.com/"
-        f"v1beta/models/{MODEL}:generateContent"
-    )
-
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.7,
-            "maxOutputTokens": 800
-        }
-    }
-
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": API_KEY
-        },
-        method="POST"
-    )
-
     # Stay under gunicorn's 30 second worker timeout.
-    deadline = time.monotonic() + 22
+    deadline = time.monotonic() + 24
     transient_codes = (429, 500, 502, 503, 504)
     last_error = "Unknown error"
+    attempt = 0
 
-    for attempt in range(5):
+    while time.monotonic() < deadline and attempt < 6:
+        model = MODELS[attempt % len(MODELS)]
+        attempt += 1
         remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            break
 
         try:
-            with urllib.request.urlopen(
-                req, timeout=min(15, remaining)
-            ) as response:
-                data = json.loads(response.read().decode())
-
-            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            text = _ask_model(model, prompt, min(10, remaining))
             text = re.sub(r"```(?:text)?|```", "", text).strip()
 
             subject = re.search(r"SUBJECT:\s*(.+)", text, re.I)
             body = re.search(r"BODY:\s*([\s\S]+)", text, re.I)
 
             if not subject or not body:
-                raise RuntimeError("Gemini returned an invalid email format.")
+                last_error = "invalid email format from " + model
+                continue
 
             return {
                 "subject": subject.group(1).strip(),
@@ -93,7 +110,10 @@ User command:
             }
 
         except urllib.error.HTTPError as e:
-            last_error = f"HTTP {e.code}"
+            last_error = f"HTTP {e.code} from {model}"
+            if e.code == 400 or e.code == 404:
+                # Unknown or unsupported model: go to the next model.
+                continue
             if e.code not in transient_codes:
                 try:
                     detail = e.read().decode()
@@ -101,16 +121,13 @@ User command:
                     detail = str(e)
                 raise RuntimeError(f"Gemini API error: {detail}")
 
-            wait = min((2 ** attempt) + random.random(), max(0, deadline - time.monotonic()))
+            wait = min(1.0 + random.random(), max(0, deadline - time.monotonic()))
             if wait > 0:
                 time.sleep(wait)
 
         except Exception as e:
-            # Keep format errors final; retry network and timeout errors.
-            if isinstance(e, RuntimeError):
-                raise
-            last_error = str(e)
-            wait = min(1.5, max(0, deadline - time.monotonic()))
+            last_error = f"{type(e).__name__}: {e} from {model}"
+            wait = min(1.0, max(0, deadline - time.monotonic()))
             if wait > 0:
                 time.sleep(wait)
 
