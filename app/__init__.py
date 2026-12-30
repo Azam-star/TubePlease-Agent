@@ -34,13 +34,14 @@ def create_app():
     @app.route("/")
     def home():
         return render_template(
-            "index.html"
+            "landing.html"
         )
 
     # --------------------------------
-    # HTML
+    # HTML / App
     # --------------------------------
 
+    @app.route("/app")
     @app.route("/html")
     def html():
         return render_template(

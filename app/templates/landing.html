@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miuh AI — Launch</title>
+<meta name="description" content="Meet Miuh AI — a voice-powered assistant for music and email.">
+<style>
+:root{
+  --bg:#050507;--panel:rgba(18,12,16,.72);--line:rgba(255,255,255,.10);
+  --red:#ff1744;--red2:#ff4d72;--text:#f7f7fa;--muted:#aaa7ae;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-2;background:
+  radial-gradient(circle at 50% 40%,rgba(255,23,68,.17),transparent 28%),
+  radial-gradient(circle at 10% 20%,rgba(255,23,68,.11),transparent 24%),
+  radial-gradient(circle at 90% 75%,rgba(120,0,35,.12),transparent 26%),
+  linear-gradient(135deg,#020203,#12050a 55%,#020203)}
+.bg:before,.bg:after{content:"";position:absolute;border-radius:50%;filter:blur(90px)}
+.bg:before{width:420px;height:420px;left:-120px;top:18%;background:rgba(255,0,50,.10);animation:float1 12s ease-in-out infinite}
+.bg:after{width:500px;height:500px;right:-180px;bottom:-100px;background:rgba(180,0,60,.08);animation:float2 15s ease-in-out infinite}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,transparent,black 18%,black 82%,transparent)}
+.wrap{width:min(1180px,92vw);margin:auto;padding:28px 0 40px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:8px 0 28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+.brand-mark{width:38px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff214b,#d00032);position:relative;box-shadow:0 0 25px rgba(255,23,68,.25)}
+.brand-mark:after{content:"";position:absolute;left:14px;top:7px;border-left:11px solid white;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.03);padding:9px 14px;border-radius:999px;color:#d8d7da;font-size:13px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;padding:58px 0 34px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#ff88a0;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+h1{font-size:clamp(48px,7vw,84px);line-height:.94;letter-spacing:-4px;margin:0 0 24px;max-width:800px}
+h1 span{background:linear-gradient(90deg,#fff,#ff809a 46%,#ff1744);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;line-height:1.7;color:var(--muted);max-width:680px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:13px;font-weight:700;border:1px solid var(--line);cursor:pointer;transition:.2s}
+.btn.primary{background:linear-gradient(135deg,#ff1744,#db0035);box-shadow:0 12px 35px rgba(255,23,68,.22)}
+.btn.secondary{background:rgba(255,255,255,.04)}
+.btn:hover{transform:translateY(-2px)}
+.meta{display:flex;gap:24px;flex-wrap:wrap;color:#8f8c93;font-size:12px}
+.showcase{display:grid;place-items:center}
+.qr-card{width:min(360px,88vw);padding:22px;border-radius:28px;background:linear-gradient(160deg,rgba(31,20,25,.82),rgba(11,8,11,.80));border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.45),0 0 50px rgba(255,23,68,.10);backdrop-filter:blur(16px);position:relative}
+.qr-card:before{content:"";position:absolute;inset:-1px;border-radius:28px;padding:1px;background:linear-gradient(135deg,rgba(255,23,68,.45),transparent 35%,transparent 70%,rgba(255,23,68,.16));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.qr-top{display:flex;align-items:center;justify-content:space-between;color:#d9d6da;font-size:13px;margin-bottom:16px}
+.qr-box{background:#fff;border-radius:20px;padding:18px;display:grid;place-items:center}
+.qr-box img{width:100%;height:auto;display:block;max-width:280px}
+.url{margin-top:16px;padding:11px 12px;border-radius:12px;background:#0b080b;border:1px solid var(--line);color:#d9d7da;font-size:12px;word-break:break-all}
+.card-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.info{padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.03)}
+.icon{font-size:22px;margin-bottom:10px}
+.info h3{margin:0 0 7px;font-size:15px}
+.info p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:#7f7c83;font-size:12px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;background:#141014;border:1px solid #3a2730;color:#fff;padding:10px 14px;border-radius:999px;transition:.25s;pointer-events:none;font-size:13px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes float1{50%{transform:translate(40px,-24px) scale(1.06)}}
+@keyframes float2{50%{transform:translate(-30px,20px) scale(1.08)}}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:32px}
+  .showcase{order:-1}
+  .card-row{grid-template-columns:1fr}
+  h1{font-size:clamp(44px,13vw,68px)}
+}
+@media(max-width:600px){
+  .wrap{width:min(94vw,560px)}
+  .nav{padding-bottom:18px}
+  .pill{display:none}
+  .hero{gap:24px}
+  .lead{font-size:16px}
+  .footer{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="grid"></div></div>
+
+<div class="wrap">
+  <nav class="nav">
+    <div class="brand"><div class="brand-mark"></div><span>Miuh AI</span></div>
+    <div class="pill">Voice-powered • YouTube + Gmail</div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Your AI, one voice away</div>
+      <h1>Meet <span>Miuh AI.</span></h1>
+      <p class="lead">
+        Speak naturally. Let Miuh AI help you discover music on YouTube,
+        create emails with Gmail, and turn everyday commands into action.
+      </p>
+
+      <div class="actions">
+        <a class="btn primary" href="/app">
+          Open Miuh AI ↗
+        </a>
+        <button class="btn secondary" id="copyBtn">Copy URL</button>
+      </div>
+
+      <div class="meta">
+        <span>🎙 Voice-first</span>
+        <span>▶ YouTube</span>
+        <span>✉ Gmail</span>
+        <span>⚡ Instant actions</span>
+      </div>
+
+      <div class="card-row">
+        <div class="info">
+          <div class="icon">🎙️</div>
+          <h3>Speak</h3>
+          <p>Give Miuh AI a natural voice command.</p>
+        </div>
+        <div class="info">
+          <div class="icon">▶️</div>
+          <h3>Discover</h3>
+          <p>Find songs and surface the YouTube result.</p>
+        </div>
+        <div class="info">
+          <div class="icon">✉️</div>
+          <h3>Create</h3>
+          <p>Turn a spoken request into an editable email.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="showcase">
+      <div class="qr-card">
+        <div class="qr-top">
+          <span>Scan to launch</span>
+          <span>Miuh AI</span>
+        </div>
+        <div class="qr-box">
+          <img src="data:image/png;base64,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">
+        </div>
+        <div class="url" id="urlText">https://agent-ws2.onrender.com/app</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Built to make voice commands feel effortless.</span>
+    <span>Miuh AI • Launch page</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">URL copied</div>
+
+<script>
+const url = window.location.origin + '/app';
+const btn = document.getElementById("copyBtn");
+const toast = document.getElementById("toast");
+
+btn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = url;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 1500);
+});
+</script>
+</body>
+</html>

@@ -227,6 +227,7 @@ TubePlease-Agent/
 │   │   └── player.py
 │   │
 │   └── templates/
+│       ├── landing.html
 │       └── index.html
 │
 ├── requirements.txt
@@ -246,17 +247,18 @@ The Flask application registers the YouTube blueprint, serves the HTML interface
 GET /
 ```
 
-Returns the main web interface.
+Returns the launch page (`app/templates/landing.html`).
 
 ---
 
-## 🌐 HTML Interface
+## 🌐 App Interface
 
 ```http
+GET /app
 GET /html
 ```
 
-Serves the project's HTML interface.
+Serves the main voice assistant interface (`app/templates/index.html`).
 
 ---
 
